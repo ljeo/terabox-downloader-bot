@@ -52,7 +52,7 @@ def _mediafire_direct_url(url: str):
         r'<a[^>]+id=["\']downloadButton["\'][^>]+href=["\']([^"\']+)',
         response.text,
         re.IGNORECASE,
-        )
+    )
     if not match:
         # The href and id attributes can appear in the opposite order.
         match = re.search(
