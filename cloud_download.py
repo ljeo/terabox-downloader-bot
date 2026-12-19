@@ -23,7 +23,7 @@ def extract_cloud_url(text: str):
     if not text:
         return None
     for candidate in re.findall(r"https?://[^\s<>]+", text):
-        url = candidate.rstrip(".,;!?)\]}>'\"")
+        url = candidate.rstrip(".,;!?)]}>'\"")
         host = (urlparse(url).hostname or "").lower()
         if host == "mediafire.com" or host.endswith(".mediafire.com"):
             return url
@@ -49,15 +49,15 @@ def _mediafire_direct_url(url: str):
     )
     response.raise_for_status()
     match = re.search(
-            r'<a[^>]+id=["\']downloadButton["\'][^>]+href=["\']([^"\']+)',
-            response.text,
-            re.IGNORECASE,
+        r'<a[^>]+id=["\']downloadButton["\'][^>]+href=["\']([^"\']+)',
+        response.text,
+        re.IGNORECASE,
         )
     if not match:
         # The href and id attributes can appear in the opposite order.
         match = re.search(
-                r'<a[^>]+href=["\']([^"\']+)["\'][^>]+id=["\']downloadButton["\']',
-                response.text,
+            r'<a[^>]+href=["\']([^"\']+)["\'][^>]+id=["\']downloadButton["\']',
+        response.text,
                 re.IGNORECASE,
             )
     if not match:
