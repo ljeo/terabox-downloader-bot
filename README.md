@@ -108,3 +108,14 @@ The admin bot's commands are defined in `bot.py`. The available commands are:
 ## 🍰 Guidelines:
 
 Use at own risk. I am not responsible for break of any Terms and conditions of any companies and businesses.
+
+
+## MediaFire and Google Drive support
+
+The bot also accepts individual public file links from MediaFire and Google Drive. It downloads the file to temporary storage and uploads it to the Telegram chat. Video files with a recognized video extension are sent as video; other files are sent as documents.
+
+### Additional setting
+
+- `MAX_FILE_SIZE_MB`: maximum size for MediaFire/Google Drive downloads. Defaults to `1900` MB. Set it as an environment variable in your hosting service if needed.
+
+Google Drive links must be accessible without an interactive Google login (for example, shared as "Anyone with the link"). MediaFire folders, password-protected links, CAPTCHA challenges, and private Google Drive files are not supported by this basic integration. Hosting disk space, network limits, and Telegram upload limits still apply.
