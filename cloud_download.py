@@ -41,31 +41,31 @@ def _safe_filename(name: str):
 def _mediafire_direct_url(url: str):
     if "/folder/" in urlparse(url).path:
         raise ValueError("Los enlaces a carpetas de MediaFire todavía no están soportados.")
-    with requests.Session() as session:
-        response = session.get(
+    session = requests.Session()
+    response = session.get(
             url,
             headers={"User-Agent": USER_AGENT},
             timeout=(15, 45),
         )
-        response.raise_for_status()
-        match = re.search(
+    response.raise_for_status()
+    match = re.search(
             r'<a[^>]+id=["\']downloadButton["\'][^>]+href=["\']([^"\']+)',
             response.text,
             re.IGNORECASE,
         )
-        if not match:
-            # The href and id attributes can appear in the opposite order.
-            match = re.search(
+    if not match:
+        # The href and id attributes can appear in the opposite order.
+        match = re.search(
                 r'<a[^>]+href=["\']([^"\']+)["\'][^>]+id=["\']downloadButton["\']',
                 response.text,
                 re.IGNORECASE,
             )
-        if not match:
-            raise ValueError(
-                "MediaFire no proporcionó un enlace directo. Puede requerir captcha "
-                "o el enlace puede haber caducado."
-            )
-        return response.url, match.group(1).replace("&amp;", "&"), session
+    if not match:
+        raise ValueError(
+            "MediaFire no proporcionó un enlace directo. Puede requerir captcha "
+            "o el enlace puede haber caducado."
+        )
+    return response.url, match.group(1).replace("&amp;", "&"), session
 
 
 def download_cloud_file(url: str):
@@ -121,6 +121,13 @@ def download_cloud_file(url: str):
                     "el enlace sea público y que no requiera iniciar sesión."
                 )
             output = Path(result)
+            # gdown saves to the requested path; restore a video extension when
+            # the file signature clearly identifies an MP4 container.
+            with output.open("rb") as downloaded:
+                header = downloaded.read(16)
+            if len(header) >= 8 and header[4:8] == b"ftyp":
+                output = output.with_suffix(".mp4")
+                Path(result).rename(output)
             if output.stat().st_size > MAX_FILE_SIZE:
                 raise ValueError("El archivo supera el límite configurado para Telegram.")
             guessed = _safe_filename(output.name)
