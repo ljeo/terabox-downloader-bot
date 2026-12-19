@@ -43,10 +43,10 @@ def _mediafire_direct_url(url: str):
         raise ValueError("Los enlaces a carpetas de MediaFire todavía no están soportados.")
     session = requests.Session()
     response = session.get(
-            url,
-            headers={"User-Agent": USER_AGENT},
-            timeout=(15, 45),
-        )
+        url,
+        headers={"User-Agent": USER_AGENT},
+        timeout=(15, 45),
+    )
     response.raise_for_status()
     match = re.search(
             r'<a[^>]+id=["\']downloadButton["\'][^>]+href=["\']([^"\']+)',
@@ -65,7 +65,9 @@ def _mediafire_direct_url(url: str):
             "MediaFire no proporcionó un enlace directo. Puede requerir captcha "
             "o el enlace puede haber caducado."
         )
-    return response.url, match.group(1).replace("&amp;", "&"), session
+    page_url, direct_url = response.url, match.group(1).replace("&amp;", "&")
+    response.close()
+    return page_url, direct_url, session
 
 
 def download_cloud_file(url: str):
